@@ -157,11 +157,14 @@ func (o *EnvironmentPullRequestOptions) FindExistingPullRequest(scmClient *scm.C
 		Open:   true,
 		Labels: filterLabels,
 	})
-	if scmhelpers.IsScmNotFound(err) || len(prs) == 0 {
-		return nil, nil
-	}
 	if err != nil {
+		if scmhelpers.IsScmNotFound(err) {
+			return nil, nil
+		}
 		return nil, fmt.Errorf("error listing PRs: %w", err)
+	}
+	if len(prs) == 0 {
+		return nil, nil
 	}
 	if log.Logger().Logger.IsLevelEnabled(logrus.TraceLevel) {
 		log.Logger().Tracef("Found PRs: %s", spew.Sdump(prs))
