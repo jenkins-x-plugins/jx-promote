@@ -22,6 +22,15 @@ const (
 	LabelUpdatebot = "updatebot"
 )
 
+func (o *EnvironmentPullRequestOptions) inheritDevEnvGitCredentials() {
+	if o.ScmClientFactory.GitUsername == "" {
+		o.ScmClientFactory.GitUsername = o.DevEnvContext.GitUsername
+	}
+	if o.ScmClientFactory.GitToken == "" {
+		o.ScmClientFactory.GitToken = o.DevEnvContext.GitToken
+	}
+}
+
 // Create a pull request against the environment repository for env.
 // The EnvironmentPullRequestOptions are used to provide a Gitter client for performing git operations,
 // a GitProvider client for talking to the git provider,
@@ -31,6 +40,8 @@ const (
 // and the pullRequestInfo for any existing PR that exists to modify the environment that we want to merge these
 // changes into.
 func (o *EnvironmentPullRequestOptions) Create(gitURL, prDir string, labels []string, autoMerge bool) (*scm.PullRequest, error) {
+	o.inheritDevEnvGitCredentials()
+
 	scmClient, repoFullName, err := o.GetScmClient(gitURL, o.GitKind)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create ScmClient: %w", err)
